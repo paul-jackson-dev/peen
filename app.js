@@ -293,18 +293,38 @@ function showNeighborhood() {
 }
 
 // ---------- offline ----------
-// Fetching a picture makes sw.js keep it, so fetch each one once, widest views first. If the signal drops or the app
-// closes, it carries on from there next time.
+function showSaved(done) {
+  const bar = $('saving'), percent = 100 * done / PICTURES.length;
+  if (!bar) return;
+  bar.hidden = done >= PICTURES.length;
+  bar.setAttribute('aria-valuenow', Math.floor(percent));
+  bar.lastElementChild.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;
+}
+
+// Fetching a picture makes sw.js keep it, so fetch each one once, widest views first. One that fails goes to the back of
+// the line and is tried again, less often while the signal stays bad. If the app closes, it carries on from there next time.
 async function fetchPictures() {
   if (!navigator.serviceWorker?.controller) return; // comes back here when sw.js takes over
   navigator.storage?.persist?.().catch(() => {}); // ask the phone not to clear them
   const cache = await caches.open('pictures-v2'), saved = new Set((await cache.keys()).map((r) => r.url));
   const left = PICTURES.map((p) => `${HERE}${p}.jpg`).filter((url) => !saved.has(url));
+  let done = PICTURES.length - left.length;
+  showSaved(done);
   const next = async () => {
-    for (let url; (url = left.shift());) {
-      await (await fetch(url, { signal: AbortSignal.timeout(60000) })).blob();
+    for (let url, pause = 2; (url = left.shift());) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+        await res.blob();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch {
+        left.push(url);
+        await new Promise((ok) => setTimeout(ok, pause * 1000));
+        pause = Math.min(pause * 2, 60);
+        continue;
+      }
+      pause = 2;
       // Not kept? The phone is full, or an older sw.js is still in charge. Don't download the rest for nothing.
-      if (!(await cache.match(url))) left.length = 0;
+      if (await cache.match(url)) showSaved(++done); else left.length = 0;
     }
   };
   await Promise.all([next(), next(), next()]); // leaves room for the pictures on screen
