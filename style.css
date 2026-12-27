@@ -1,0 +1,55 @@
+:root {
+  --ink: #f1f4f0;
+  --soft: #a9b2ac;
+  --paper: #171b1c;
+  --edge: rgb(255 255 255 / .16);
+  --blue: #1f74e0;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #3d4a3c; color: var(--ink); font: 16px/1.35 Helvetica, "Helvetica Neue", Arial, sans-serif; }
+#map { position: fixed; inset: 0; font-family: inherit; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.banner { position: fixed; z-index: 2; left: 12px; right: 12px; display: grid; gap: 8px; top: calc(var(--top) + 12px); pointer-events: none; }
+.banner p { margin: 0; justify-self: start; padding: 4px 9px; border-radius: 8px; font-size: 12px; line-height: 1.3; }
+#sample { background: #ffd23f; color: #2b2100; }
+#alert { background: #000; color: #fff; border: 1px solid var(--edge); }
+
+/* Netlify's badge sits in the bottom right corner (about 176 x 38px, 19px in). Buttons stay left of it, the card above both. */
+.dock { position: fixed; z-index: 2; left: 10px; right: 10px; bottom: max(21px, var(--bottom)); display: grid; gap: 10px; justify-items: start; pointer-events: none; }
+.dock > * { pointer-events: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
+.tools button { pointer-events: auto; position: relative; height: 34px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper); font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+.tools button::after { content: ""; position: absolute; inset: -5px -3px; } /* easy to hit with a thumb despite the smaller look */
+#measure[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+
+/* Full width and flat: the pieces share lines wherever they fit */
+.card { order: -1; width: 100%; max-width: 480px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; position: relative; background: var(--paper); border: 1px solid var(--edge); border-radius: 10px; padding: 5px 34px 6px 10px; font-size: 13px; line-height: 1.3; color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.card p, .card h1 { margin: 0; }
+#kicker { font-size: 11px; font-weight: 600; }
+#title { font-size: 15px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+#kicker:empty, #owner:empty, #sub:empty, #note:empty { display: none; }
+#owner { font-weight: 600; overflow-wrap: anywhere; }
+#note { font-size: 12px; font-weight: 600; }
+#close { position: absolute; top: -4px; right: -3px; width: 40px; height: 40px; background: none; font-size: 20px; line-height: 1; }
+
+.dot { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 5px rgb(0 0 0 / .55); }
+.start-pin { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 5px solid #1a1405; box-shadow: 0 0 0 2px #fff; }
+/* 44px touch target around a small visible pin, with the distance above it */
+.end-pin { width: 44px; height: 44px; cursor: grab; }
+.end-pin::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #e2432b; border: 4px solid #fff; box-shadow: 0 0 5px rgb(0 0 0 / .6); }
+.end-pin::after { content: attr(data-feet); position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap; padding: 3px 9px; border-radius: 8px; background: #1a1405; color: #fff; font-weight: 700; }
+.maplibregl-ctrl-bottom-right { bottom: auto !important; top: calc(var(--top) + 4px); }
+.banner:has(p:not([hidden])) ~ #map .maplibregl-ctrl-bottom-right { top: calc(var(--top) + 50px); }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { background: var(--paper); color: var(--soft); font-size: 11px; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib a { color: inherit; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(1); box-shadow: none; outline: none; -webkit-tap-highlight-color: transparent; } /* no glow when tapped */
+@media (max-width: 345px) { .dock { bottom: calc(var(--bottom) + 64px); } } /* too narrow to sit beside the badge */
+/* Direction the phone points: a soft beam from the dot */
+.heading { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px; pointer-events: none; transition: transform .15s linear; }
+.heading::before { content: ""; position: absolute; inset: 0; background: conic-gradient(from -27deg, rgb(120 185 255 / .85) 54deg, transparent 0); -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px, transparent 48px); mask: radial-gradient(circle, transparent 12px, #000 13px, transparent 48px); }
