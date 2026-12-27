@@ -276,7 +276,7 @@ document.querySelector('.card').addEventListener('click', (e) => {
 $('close').addEventListener('click', (e) => (e.stopPropagation(), ruler ? endRuler() : select(null)));
 $('base').addEventListener('click', () => setBase($('base').dataset.now === 'aerial' ? 'topo' : 'aerial'));
 
-const COMMON = ['==', ['get', 'owner'], 'Trustees of Aspenhof']; // their lots get pale green borders
+const COMMON = ['in', ['get', 'owner'], ['literal', ['Trustees of Aspenhof', 'Aspenhof Trustees', 'Aspenhof Corp']]]; // their lots get pale green borders
 
 function setBase(kind) {
   const aerial = kind !== 'topo';
