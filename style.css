@@ -24,10 +24,10 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 #sample { background: #ffd23f; color: #2b2100; }
 #alert { background: #000; color: #fff; border: 1px solid var(--edge); }
 
-/* As low as they go: on iPhones with a home bar the buttons sit just above it, moved in a little to clear the round screen corner. */
-.dock { position: fixed; z-index: 2; left: 10px; right: 10px; bottom: max(10px, var(--bottom) - 18px); display: grid; gap: 5px; justify-items: start; pointer-events: none; }
+/* As low as they go: on iPhones with a home bar the buttons sit just above it, and everything moves in a little to clear the round screen corner. */
+.dock { --side: calc(10px + min(4px, var(--bottom))); position: fixed; z-index: 2; left: var(--side); right: var(--side); bottom: max(10px, var(--bottom) - 18px); display: grid; gap: 5px; justify-items: start; pointer-events: none; }
 .dock > * { pointer-events: auto; }
-.tools { display: flex; flex-wrap: wrap; gap: 5px; margin-left: min(10px, var(--bottom)); pointer-events: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
 .tools button { pointer-events: auto; position: relative; height: 34px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper); font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
 .tools button::after { content: ""; position: absolute; inset: -5px -3px; } /* easy to hit with a thumb despite the smaller look */
 #measure[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
