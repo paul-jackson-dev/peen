@@ -20,10 +20,10 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 #sample { background: #ffd23f; color: #2b2100; }
 #alert { background: #000; color: #fff; border: 1px solid var(--edge); }
 
-/* Netlify's badge sits in the bottom right corner (about 176 x 38px, 19px in). Buttons stay left of it, the card above both. */
-.dock { position: fixed; z-index: 2; left: 10px; right: 10px; bottom: max(21px, var(--bottom)); display: grid; gap: 10px; justify-items: start; pointer-events: none; }
+/* As low as they go: on iPhones with a home bar the buttons sit just above it, moved in a little to clear the round screen corner. */
+.dock { position: fixed; z-index: 2; left: 10px; right: 10px; bottom: max(10px, var(--bottom) - 18px); display: grid; gap: 5px; justify-items: start; pointer-events: none; }
 .dock > * { pointer-events: auto; }
-.tools { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 5px; margin-left: min(10px, var(--bottom)); pointer-events: none; }
 .tools button { pointer-events: auto; position: relative; height: 34px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper); font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
 .tools button::after { content: ""; position: absolute; inset: -5px -3px; } /* easy to hit with a thumb despite the smaller look */
 #measure[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
@@ -49,7 +49,6 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { background: var(--paper); color: var(--soft); font-size: 11px; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib a { color: inherit; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(1); box-shadow: none; outline: none; -webkit-tap-highlight-color: transparent; } /* no glow when tapped */
-@media (max-width: 345px) { .dock { bottom: calc(var(--bottom) + 64px); } } /* too narrow to sit beside the badge */
 /* Direction the phone points: a soft beam from the dot */
 .heading { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px; pointer-events: none; transition: transform .15s linear; }
 .heading::before { content: ""; position: absolute; inset: 0; background: conic-gradient(from -27deg, rgb(120 185 255 / .85) 54deg, transparent 0); -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px, transparent 48px); mask: radial-gradient(circle, transparent 12px, #000 13px, transparent 48px); }
