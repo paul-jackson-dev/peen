@@ -276,13 +276,15 @@ document.querySelector('.card').addEventListener('click', (e) => {
 $('close').addEventListener('click', (e) => (e.stopPropagation(), ruler ? endRuler() : select(null)));
 $('base').addEventListener('click', () => setBase($('base').dataset.now === 'aerial' ? 'topo' : 'aerial'));
 
+const COMMON = ['==', ['get', 'owner'], 'Trustees of Aspenhof']; // their lots get pale green borders
+
 function setBase(kind) {
   const aerial = kind !== 'topo';
   for (const id of ['wide', 'near', 'close']) map.setLayoutProperty(id, 'visibility', aerial ? 'visible' : 'none');
   map.setLayoutProperty('topo', 'visibility', aerial ? 'none' : 'visible');
   map.setPaintProperty('lots-line', 'line-color', aerial ? '#ffd23f' : '#a3341b');
   map.setPaintProperty('lots-fill', 'fill-color', aerial ? '#ffffff' : '#000000'); // white wouldn't show on the street map
-  map.setPaintProperty('lots-casing', 'line-opacity', aerial ? 0.65 : 0);
+  map.setPaintProperty('lots-casing', 'line-opacity', aerial ? 0.65 : ['case', COMMON, 0.65, 0]); // pale green needs a dark edge on the light street map
   $('base').dataset.now = aerial ? 'aerial' : 'topo';
   $('base').textContent = aerial ? 'map' : 'sat';
   remember.set('base', $('base').dataset.now);
@@ -418,6 +420,7 @@ async function start() {
           'fill-opacity': ['case', ['boolean', ['feature-state', 'selected'], false], 0.16, 0] } }, // only a tapped lot is shaded
         { id: 'lots-casing', type: 'line', source: 'lots', paint: { 'line-color': '#1a1405', 'line-opacity': 0.65, 'line-width': wide(1.5, 4, 7) } },
         { id: 'lots-line', type: 'line', source: 'lots', paint: { 'line-color': '#ffd23f', 'line-width': wide(0.7, 2, 3.5) } },
+        { id: 'common-line', type: 'line', source: 'lots', filter: COMMON, paint: { 'line-color': '#98fb98', 'line-width': wide(0.7, 2, 3.5) } }, // on top, because neighbors share these borders
         { id: 'lots-label', type: 'symbol', source: 'labels', minzoom: 15.5,
           layout: { 'icon-image': ['coalesce', ['get', 'lot'], ['get', 'addr'], ''] } },
         { id: 'ruler-casing', type: 'line', source: 'ruler', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#1a1405', 'line-width': 7, 'line-opacity': 0.75 } },
